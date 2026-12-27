@@ -1,24 +1,7 @@
+# Student Management System: manages student records and exam scores
 
-import json
-
-# Stores all student records
+# Stores all student records in memory
 students = []
-
-
-# Loads previously saved student records
-def load_students():
-    global students
-    try:
-        with open("students.json", "r") as file:
-            students = json.load(file)
-    except FileNotFoundError:
-        students = []
-
-
-# Saves student records to a JSON file
-def save_students():
-    with open("students.json", "w") as file:
-        json.dump(students, file, indent=4)
 
 
 # Registers a new student
@@ -36,21 +19,22 @@ def register():
             return
 
     students.append({"name": name, "id": student_id, "scores": []})
-    save_students()
-
     print("Student registered successfully")
 
 
 # Displays all registered students and their scores
 def view():
+    if not students:
+        print("No students registered yet")
+
     for student in students:
         print(f"{student['id']} - {student['name']}")
         print(f"Scores: {student['scores']}")
 
 
-# Searches for a student using their ID
+# Finds a student by ID, used by the functions below
 def find_student():
-    student_id = input("Enter ID: ")
+    student_id = input("Enter ID: ").strip()
 
     for student in students:
         if student["id"] == student_id:
@@ -73,10 +57,13 @@ def update():
     student = find_student()
 
     if student:
-        student["name"] = input("New name: ")
-        save_students()
+        new_name = input("New name: ").strip()
 
-        print("Student updated")
+        if new_name:
+            student["name"] = new_name
+            print("Student updated")
+        else:
+            print("Name cannot be empty")
 
 
 # Deletes a student record
@@ -85,12 +72,10 @@ def delete():
 
     if student:
         students.remove(student)
-        save_students()
-
         print("Student deleted")
 
 
-# Adds examination scores to a student's record
+# Adds an examination score to a student's record
 def add_scores():
     student = find_student()
 
@@ -100,7 +85,6 @@ def add_scores():
 
             if 0 <= score <= 100:
                 student["scores"].append(score)
-                save_students()
                 print("Score added successfully")
             else:
                 print("Score must be between 0 and 100")
@@ -116,7 +100,7 @@ def calculate_average():
     if student:
         if student["scores"]:
             average = sum(student["scores"]) / len(student["scores"])
-            print(f"Average: {average}")
+            print(f"Average: {average:.2f}")
         else:
             print("No scores available")
 
@@ -138,24 +122,19 @@ def grade_student():
             else:
                 grade = "F"
 
-            print(f"Average: {average}")
+            print(f"Average: {average:.2f}")
             print(f"Grade: {grade}")
-
         else:
             print("No scores available")
 
 
-# Loads saved records when the program starts
-load_students()
-
-
-# Main menu: keeps the program running until the user exits
+# Main menu: keeps running until the user exits
 while True:
-    print("\n===============================================")
+    print("\n=============================================")
     print("STUDENT MANAGEMENT SYSTEM".center(45))
-    print("===============================================")
+    print("=============================================")
 
-    print("\n1. Register Student")
+    print("1. Register Student")
     print("2. View All Students")
     print("3. Search Student")
     print("4. Update Student")
